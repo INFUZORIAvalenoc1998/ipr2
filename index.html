@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Тестирование - Категории</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            opacity: 0.8;
+            font-size: 1.1em;
+        }
+
+        .api-config {
+            background: #34495e;
+            padding: 20px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .api-input {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        input, select, button {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        input {
+            width: 100%;
+            background: #ecf0f1;
+        }
+
+        button {
+            background: #e74c3c;
+            color: white;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #c0392b;
+        }
+
+        button.success {
+            background: #27ae60;
+        }
+
+        button.success:hover {
+            background: #219a52;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            min-height: 600px;
+        }
+
+        .sidebar {
+            background: #ecf0f1;
+            padding: 20px;
+            border-right: 3px solid #bdc3c7;
+        }
+
+        .method-list {
+            list-style: none;
+        }
+
+        .method-item {
+            margin-bottom: 10px;
+        }
+
+        .method-btn {
+            width: 100%;
+            text-align: left;
+            background: #3498db;
+            padding: 15px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .method-btn:hover {
+            background: #2980b9;
+            transform: translateX(5px);
+        }
+
+        .method-btn.active {
+            background: #e74c3c;
+            transform: translateX(10px);
+        }
+
+        .main-content {
+            padding: 30px;
+            background: white;
+        }
+
+        .method-section {
+            display: none;
+        }
+
+        .method-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 12px;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            font-family: monospace;
+            resize: vertical;
+        }
+
+        .response {
+            margin-top: 30px;
+            border-top: 3px solid #ecf0f1;
+            padding-top: 20px;
+        }
+
+        .response pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .status {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .categories-list {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .category-item {
+            background: white;
+            margin-bottom: 10px;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+
+        .category-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .category-id {
+            background: #3498db;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: #27ae60;
+        }
+
+        .notification.error {
+            background: #e74c3c;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                border-right: none;
+                border-bottom: 3px solid #bdc3c7;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 API Тестирование</h1>
+            <div class="subtitle">RESTful API для управления категориями</div>
+        </header>
+
+        <div class="api-config">
+            <div class="api-input">
+                <input type="text" id="apiKey" placeholder="Введите ваш API-ключ" value="test123">
+            </div>
+            <div>
+                <button onclick="testConnection()" class="success">🔗 Проверить подключение</button>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="sidebar">
+                <h3>📋 Методы API</h3>
+                <ul class="method-list">
+                    <li class="method-item">
+                        <button class="method-btn active" onclick="showMethod('getAll')">📖 GET Все категории</button>
+                    </li>
+                    <li class="method-item">
+                        <button class="method-btn" onclick="showMethod('getOne')">🔍 GET Категория по ID</button>
+                    </li>
+                    <li class="method-item">
+                        <button class="method-btn" onclick="showMethod('create')">➕ POST Создать категорию</button>
+                    </li>
+                    <li class="method-item">
+                        <button class="method-btn" onclick="showMethod('update')">✏️ PUT Обновить категорию</button>
+                    </li>
+                    <li class="method-item">
+                        <button class="method-btn" onclick="showMethod('delete')">🗑️ DELETE Удалить категорию</button>
+                    </li>
+                </ul>
+
+                <div class="categories-list" id="categoriesList">
+                    <div class="loading">Загрузка категорий...</div>
+                </div>
+            </div>
+
+            <div class="main-content">
+                <!-- GET All Categories -->
+                <div id="getAll" class="method-section active">
+                    <h2>📖 Получить все категории</h2>
+                    <p>Получает список всех категорий из базы данных.</p>
+                    
+                    <div class="form-group">
+                        <button onclick="getAllCategories()" class="success">🚀 Выполнить запрос</button>
+                    </div>
+
+                    <div class="response">
+                        <h3>Ответ:</h3>
+                        <pre id="responseGetAll">{"status":"waiting","message":"Нажмите кнопку для выполнения запроса"}</pre>
+                    </div>
+                </div>
+
+                <!-- GET One Category -->
+                <div id="getOne" class="method-section">
+                    <h2>🔍 Получить категорию по ID</h2>
+                    <p>Получает информацию о конкретной категории по её идентификатору.</p>
+                    
+                    <div class="form-group">
+                        <label for="categoryId">ID категории:</label>
+                        <input type="number" id="categoryId" placeholder="Введите ID категории" value="1">
+                    </div>
+
+                    <div class="form-group">
+                        <button onclick="getCategoryById()" class="success">🚀 Выполнить запрос</button>
+                    </div>
+
+                    <div class="response">
+                        <h3>Ответ:</h3>
+                        <pre id="responseGetOne">{"status":"waiting","message":"Введите ID и нажмите кнопку"}</pre>
+                    </div>
+                </div>
+
+                <!-- POST Create Category -->
+                <div id="create" class="method-section">
+                    <h2>➕ Создать новую категорию</h2>
+                    <p>Создает новую категорию в базе данных.</p>
+                    
+                    <div class="form-group">
+                        <label for="createName">Название категории:</label>
+                        <input type="text" id="createName" placeholder="Введите название" value="Новая категория">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="createSlug">Slug (уникальный идентификатор):</label>
+                        <input type="text" id="createSlug" placeholder="Введите slug" value="new-category">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="createParentId">ID родительской категории (опционально):</label>
+                        <input type="number" id="createParentId" placeholder="Оставьте пустым для корневой категории">
+                    </div>
+
+                    <div class="form-group">
+                        <button onclick="createCategory()" class="success">🚀 Создать категорию</button>
+                    </div>
+
+                    <div class="response">
+                        <h3>Ответ:</h3>
+                        <pre id="responseCreate">{"status":"waiting","message":"Заполните форму и нажмите кнопку"}</pre>
+                    </div>
+                </div>
+
+                <!-- PUT Update Category -->
+                <div id="update" class="method-section">
+                    <h2>✏️ Обновить категорию</h2>
+                    <p>Обновляет информацию о существующей категории.</p>
+                    
+                    <div class="form-group">
+                        <label for="updateId">ID категории для обновления:</label>
+                        <input type="number" id="updateId" placeholder="Введите ID категории" value="1">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="updateName">Новое название:</label>
+                        <input type="text" id="updateName" placeholder="Введите новое название" value="Обновленная категория">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="updateSlug">Новый slug:</label>
+                        <input type="text" id="updateSlug" placeholder="Введите новый slug" value="updated-category">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="updateParentId">Новый ID родительской категории (опционально):</label>
+                        <input type="number" id="updateParentId" placeholder="Оставьте пустым для корневой категории">
+                    </div>
+
+                    <div class="form-group">
+                        <button onclick="updateCategory()" class="success">🚀 Обновить категорию</button>
+                    </div>
+
+                    <div class="response">
+                        <h3>Ответ:</h3>
+                        <pre id="responseUpdate">{"status":"waiting","message":"Заполните форму и нажмите кнопку"}</pre>
+                    </div>
+                </div>
+
+                <!-- DELETE Delete Category -->
+                <div id="delete" class="method-section">
+                    <h2>🗑️ Удалить категорию</h2>
+                    <p>Удаляет категорию по ID.</p>
+                    
+                    <div class="form-group">
+                        <label for="deleteId">ID категории для удаления:</label>
+                        <input type="number" id="deleteId" placeholder="Введите ID категории" value="">
+                    </div>
+
+                    <div class="form-group">
+                        <button onclick="deleteCategory()" class="success">🚀 Удалить категорию</button>
+                    </div>
+
+                    <div class="response">
+                        <h3>Ответ:</h3>
+                        <pre id="responseDelete">{"status":"waiting","message":"Введите ID и нажмите кнопку"}</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Глобальные переменные
+        const API_BASE_URL = window.location.origin + '/ipr2'; // ЗАМЕНИТЕ 'your-project' на имя вашей папки
+
+        // Функции для отображения методов
+        function showMethod(methodName) {
+            // Скрыть все секции
+            document.querySelectorAll('.method-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            // Показать выбранную секцию
+            document.getElementById(methodName).classList.add('active');
+
+            // Обновить активную кнопку в сайдбаре
+            document.querySelectorAll('.method-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        // Функция для отображения уведомления
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 100);
+
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // Функция для выполнения AJAX запроса
+        async function makeRequest(url, method, data = null) {
+            const apiKey = document.getElementById('apiKey').value;
+            const options = {
+                method: method,
+                headers: {
+                    'X-API-Key': apiKey,
+                    'Content-Type': 'application/json'
+                }
+            };
+
+            if (data) {
+                options.body = JSON.stringify(data);
+            }
+
+            try {
+                const response = await fetch(API_BASE_URL + url, options);
+                const result = await response.json();
+                return { status: response.status, data: result };
+            } catch (error) {
+                console.error('Ошибка:', error);
+                return { status: 0, data: { error: 'Сетевая ошибка' } };
+            }
+        }
+
+        // Функция для обновления списка категорий в сайдбаре
+        async function updateCategoriesList() {
+            const result = await makeRequest('/index.php/api/categories', 'GET');
+            const categoriesList = document.getElementById('categoriesList');
+            
+            if (result.status === 200) {
+                const categories = result.data.data;
+                let html = '';
+                categories.forEach(cat => {
+                    html += `
+                        <div class="category-item">
+                            <div class="category-header">
+                                <span class="category-id">ID: ${cat.id}</span>
+                            </div>
+                            <div><strong>${cat.name}</strong> (${cat.slug})</div>
+                            <div>Родитель: ${cat.parent_name || 'Нет'}</div>
+                        </div>
+                    `;
+                });
+                categoriesList.innerHTML = html;
+            } else {
+                categoriesList.innerHTML = '<div class="loading">Ошибка загрузки категорий</div>';
+            }
+        }
+
+        // Функция для тестирования подключения
+        async function testConnection() {
+            const apiKey = document.getElementById('apiKey').value;
+            if (!apiKey) {
+                showNotification('Введите API ключ', 'error');
+                return;
+            }
+
+            const result = await makeRequest('/index.php/api/categories', 'GET');
+            if (result.status === 200) {
+                showNotification('Подключение успешно!', 'success');
+                // Обновляем список категорий
+                updateCategoriesList();
+            } else {
+                showNotification('Ошибка подключения: ' + (result.data.error?.message || 'Неизвестная ошибка'), 'error');
+            }
+        }
+
+        // Функции для каждого метода API
+
+        // GET Все категории
+        async function getAllCategories() {
+            const responseElement = document.getElementById('responseGetAll');
+            responseElement.textContent = 'Загрузка...';
+
+            const result = await makeRequest('/index.php/api/categories', 'GET');
+            responseElement.textContent = JSON.stringify(result.data, null, 2);
+
+            // Обновляем список категорий в сайдбаре
+            updateCategoriesList();
+        }
+
+        // GET Категория по ID
+        async function getCategoryById() {
+            const id = document.getElementById('categoryId').value;
+            if (!id) {
+                showNotification('Введите ID категории', 'error');
+                return;
+            }
+
+            const responseElement = document.getElementById('responseGetOne');
+            responseElement.textContent = 'Загрузка...';
+
+            const result = await makeRequest(`/index.php/api/categories/${id}`, 'GET');
+            responseElement.textContent = JSON.stringify(result.data, null, 2);
+        }
+
+        // POST Создать категорию
+        async function createCategory() {
+            const name = document.getElementById('createName').value;
+            const slug = document.getElementById('createSlug').value;
+            const parentId = document.getElementById('createParentId').value;
+
+            if (!name || !slug) {
+                showNotification('Заполните обязательные поля', 'error');
+                return;
+            }
+
+            const responseElement = document.getElementById('responseCreate');
+            responseElement.textContent = 'Создание...';
+
+            const data = {
+                name: name,
+                slug: slug,
+                parent_id: parentId || null
+            };
+
+            const result = await makeRequest('/index.php/api/categories', 'POST', data);
+            responseElement.textContent = JSON.stringify(result.data, null, 2);
+
+            if (result.status === 201) {
+                // Очищаем форму
+                document.getElementById('createName').value = '';
+                document.getElementById('createSlug').value = '';
+                document.getElementById('createParentId').value = '';
+                // Обновляем список категорий
+                updateCategoriesList();
+            }
+        }
+
+        // PUT Обновить категорию
+async function updateCategory() {
+    const id = document.getElementById('updateId').value;
+    const name = document.getElementById('updateName').value;
+    const slug = document.getElementById('updateSlug').value;
+    const parentId = document.getElementById('updateParentId').value;
+
+    if (!id || !name || !slug) {
+        showNotification('Заполните обязательные поля', 'error');
+        return;
+    }
+
+    const responseElement = document.getElementById('responseUpdate');
+    responseElement.textContent = 'Обновление...';
+
+    const data = {
+        name: name,
+        slug: slug,
+        parent_id: parentId || null
+    };
+
+    // Исправленный URL - убрали /api из пути
+    const result = await makeRequest(`/index.php/categories/${id}`, 'PUT', data);
+    responseElement.textContent = JSON.stringify(result.data, null, 2);
+
+    if (result.status === 200) {
+        showNotification('Категория успешно обновлена!', 'success');
+        updateCategoriesList();
+    } else {
+        showNotification('Ошибка при обновлении категории', 'error');
+    }
+}
+
+// DELETE Удалить категорию
+async function deleteCategory() {
+    const id = document.getElementById('deleteId').value;
+    if (!id) {
+        showNotification('Введите ID категории', 'error');
+        return;
+    }
+
+    const responseElement = document.getElementById('responseDelete');
+    responseElement.textContent = 'Удаление...';
+
+    // Исправленный URL - убрали /api из пути
+    const result = await makeRequest(`/index.php/categories/${id}`, 'DELETE');
+    responseElement.textContent = JSON.stringify(result.data, null, 2);
+
+    if (result.status === 200) {
+        showNotification('Категория успешно удалена!', 'success');
+        updateCategoriesList();
+    } else {
+        showNotification('Ошибка при удалении категории', 'error');
+    }
+}
+
+// Также обновите другие функции:
+// GET Все категории
+async function getAllCategories() {
+    const responseElement = document.getElementById('responseGetAll');
+    responseElement.textContent = 'Загрузка...';
+
+    const result = await makeRequest('/index.php/categories', 'GET');
+    responseElement.textContent = JSON.stringify(result.data, null, 2);
+
+    updateCategoriesList();
+}
+
+// GET Категория по ID
+async function getCategoryById() {
+    const id = document.getElementById('categoryId').value;
+    if (!id) {
+        showNotification('Введите ID категории', 'error');
+        return;
+    }
+
+    const responseElement = document.getElementById('responseGetOne');
+    responseElement.textContent = 'Загрузка...';
+
+    const result = await makeRequest(`/index.php/categories/${id}`, 'GET');
+    responseElement.textContent = JSON.stringify(result.data, null, 2);
+}
+
+// POST Создать категорию
+async function createCategory() {
+    const name = document.getElementById('createName').value;
+    const slug = document.getElementById('createSlug').value;
+    const parentId = document.getElementById('createParentId').value;
+
+    if (!name || !slug) {
+        showNotification('Заполните обязательные поля', 'error');
+        return;
+    }
+
+    const responseElement = document.getElementById('responseCreate');
+    responseElement.textContent = 'Создание...';
+
+    const data = {
+        name: name,
+        slug: slug,
+        parent_id: parentId || null
+    };
+
+    const result = await makeRequest('/index.php/categories', 'POST', data);
+    responseElement.textContent = JSON.stringify(result.data, null, 2);
+
+    if (result.status === 201) {
+        showNotification('Категория успешно создана!', 'success');
+        document.getElementById('createName').value = '';
+        document.getElementById('createSlug').value = '';
+        document.getElementById('createParentId').value = '';
+        updateCategoriesList();
+    } else {
+        showNotification('Ошибка при создании категории', 'error');
+    }
+}
+
+// И обновите функцию updateCategoriesList:
+async function updateCategoriesList() {
+    const result = await makeRequest('/index.php/categories', 'GET');
+    const categoriesList = document.getElementById('categoriesList');
+    
+    if (result.status === 200) {
+        const categories = result.data.data;
+        let html = '';
+        if (categories && categories.length > 0) {
+            categories.forEach(cat => {
+                html += `
+                    <div class="category-item">
+                        <div class="category-header">
+                            <span class="category-id">ID: ${cat.id}</span>
+                        </div>
+                        <div><strong>${cat.name}</strong> (${cat.slug})</div>
+                        <div>Родитель: ${cat.parent_name || 'Нет'}</div>
+                    </div>
+                `;
+            });
+        } else {
+            html = '<div class="loading">Категории не найдены</div>';
+        }
+        categoriesList.innerHTML = html;
+    } else {
+        categoriesList.innerHTML = '<div class="loading">Ошибка загрузки категорий</div>';
+    }
+}
+
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            // Загружаем список категорий при загрузке страницы, если API ключ есть
+            const apiKey = document.getElementById('apiKey').value;
+            if (apiKey) {
+                updateCategoriesList();
+            }
+        });
+    </script>
+</body>
+</html>
